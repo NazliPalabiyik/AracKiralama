@@ -1,0 +1,23 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:AracKiralama.App"
+             xmlns:conv="using:AracKiralama.App.Converters"
+             x:Class="AracKiralama.App.App"
+             RequestedThemeVariant="Light">
+
+  <Application.DataTemplates>
+    <local:ViewLocator />
+  </Application.DataTemplates>
+
+  <Application.Resources>
+    <conv:ImagePathConverter x:Key="ImagePathConverter" />
+    <conv:HexColorToBrushConverter x:Key="HexColorToBrushConverter" />
+    <conv:BoolToStepBrushConverter x:Key="BoolToStepBrushConverter" />
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    <StyleInclude Source="avares://AracKiralama.App/Styles/AppStyles.axaml" />
+  </Application.Styles>
+</Application>

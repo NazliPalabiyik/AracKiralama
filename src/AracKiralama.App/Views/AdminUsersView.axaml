@@ -1,0 +1,166 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AracKiralama.App.ViewModels"
+             xmlns:models="using:AracKiralama.App.Models"
+             x:Class="AracKiralama.App.Views.AdminUsersView"
+             x:DataType="vm:AdminUsersViewModel">
+
+  <Grid>
+    <DockPanel LastChildFill="True">
+      <!-- Bildirimler ve Filtre -->
+      <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,14">
+        <Border Classes="error-banner" IsVisible="{Binding HataVarMi}">
+          <TextBlock Text="{Binding HataMesaji}" Foreground="#991B1B" TextWrapping="Wrap" />
+        </Border>
+        <Border Classes="success-banner" IsVisible="{Binding BilgiVarMi}">
+          <TextBlock Text="{Binding BilgiMesaji}" Foreground="#166534" TextWrapping="Wrap" />
+        </Border>
+
+        <Border Classes="card" Padding="14">
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBox Grid.Column="0"
+                     Text="{Binding AramaMetni}"
+                     Watermark="🔍 Ad-soyad, e-posta veya telefon ile ara..." />
+            <ComboBox Grid.Column="1"
+                      ItemsSource="{Binding RolFiltreleri}"
+                      SelectedItem="{Binding SeciliRolFiltresi}"
+                      Width="160"
+                      Margin="12,0" />
+            <Button Grid.Column="2"
+                    Content="↻ Yenile"
+                    Classes="secondary"
+                    Command="{Binding YukleCommand}" />
+          </Grid>
+        </Border>
+      </StackPanel>
+
+      <!-- Sol: Kullanıcı Tablosu | Sağ: Rol Atama + Yeni Personel Ekleme -->
+      <Grid ColumnDefinitions="1.3*,1*">
+        <Border Grid.Column="0" Classes="card" Padding="0" Margin="0,0,14,0">
+          <DataGrid ItemsSource="{Binding Kullanicilar}"
+                    SelectedItem="{Binding SeciliKullanici}"
+                    AutoGenerateColumns="False"
+                    IsReadOnly="True"
+                    SelectionMode="Single">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Ad Soyad" Binding="{Binding AdSoyad}" Width="160" />
+              <DataGridTextColumn Header="E-posta" Binding="{Binding Eposta}" Width="195" />
+              <DataGridTextColumn Header="Telefon" Binding="{Binding Telefon}" Width="130" />
+              <DataGridTextColumn Header="Rol" Binding="{Binding RolAdi}" Width="160" />
+              <DataGridTextColumn Header="Durum" Binding="{Binding DurumMetni}" Width="80" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </Border>
+
+        <!-- Sağ Panel -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="14">
+            <!-- Seçili Kullanıcı Yönetimi -->
+            <Border Classes="card" IsVisible="{Binding SecimVarMi}">
+              <StackPanel Spacing="12">
+                <TextBlock Text="Seçili Kullanıcı ve Rol Yönetimi" Classes="section-title" />
+                <Border Background="#F8FAFC" CornerRadius="8" Padding="12">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="{Binding SeciliKullanici.AdSoyad}" FontSize="15" FontWeight="Bold" />
+                    <TextBlock Text="{Binding SeciliKullanici.Eposta}" Classes="muted" FontSize="12.5" />
+                    <TextBlock Classes="muted" FontSize="12.5">
+                      <Run Text="Mevcut Rol: " />
+                      <Run Text="{Binding SeciliKullanici.RolAdi}" FontWeight="SemiBold" Foreground="#1D4ED8" />
+                      <Run Text="  •  Durum: " />
+                      <Run Text="{Binding SeciliKullanici.DurumMetni}" FontWeight="SemiBold" Foreground="#0F172A" />
+                    </TextBlock>
+                  </StackPanel>
+                </Border>
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <ComboBox Grid.Column="0"
+                            ItemsSource="{Binding RolSecenekleri}"
+                            SelectedItem="{Binding AtanacakRol}"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,0,8,0" />
+                  <Button Grid.Column="1"
+                          Content="Rol Ata"
+                          Classes="primary"
+                          Command="{Binding RolGuncelleCommand}" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*">
+                  <Button Grid.Column="0"
+                          Content="Aktif / Pasif Değiştir"
+                          Classes="secondary"
+                          Command="{Binding AktiflikDegistirCommand}"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center"
+                          Margin="0,0,6,0" />
+                  <Button Grid.Column="1"
+                          Content="Kullanıcıyı Kaldır"
+                          Classes="danger"
+                          Command="{Binding KaldirOnayAcCommand}"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center"
+                          Margin="6,0,0,0" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <!-- Yeni Personel / Kullanıcı Ekleme -->
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Yeni Personel / Kullanıcı Ekle" Classes="section-title" />
+
+                <StackPanel>
+                  <TextBlock Text="Ad Soyad *" Classes="field-label" />
+                  <TextBox Text="{Binding YeniAdSoyad}" Watermark="Örn: Mehmet Kaya" />
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Text="E-posta *" Classes="field-label" />
+                  <TextBox Text="{Binding YeniEposta}" Watermark="personel@arackiralama.com" />
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Text="Telefon *" Classes="field-label" />
+                  <TextBox Text="{Binding YeniTelefon}" Watermark="05XX XXX XX XX" />
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Text="Parola *" Classes="field-label" />
+                  <TextBox Text="{Binding YeniParola}" PasswordChar="•" Watermark="En az 8 karakter, büyük/küçük harf ve rakam" />
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Text="Rol" Classes="field-label" />
+                  <ComboBox ItemsSource="{Binding RolSecenekleri}"
+                            SelectedItem="{Binding YeniRol}"
+                            HorizontalAlignment="Stretch" />
+                </StackPanel>
+
+                <Button Content="+ Kullanıcıyı Ekle"
+                        Classes="success"
+                        Command="{Binding KullaniciEkleCommand}"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Margin="0,4,0,0" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </DockPanel>
+
+    <!-- Kaldırma Onay Modalı -->
+    <Border Background="#990F172A" IsVisible="{Binding KaldirmaOnayAcikMi}" CornerRadius="10">
+      <Border Classes="card" Width="430" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="22">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Kullanıcıyı Kaldır" FontSize="18" FontWeight="Bold" />
+          <TextBlock Text="Bu kullanıcıyı kaldırmak istediğinizden emin misiniz? Kiralama geçmişi olan kullanıcılar silinmek yerine pasifleştirilir."
+                     TextWrapping="Wrap" Classes="muted" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button Content="Vazgeç" Classes="secondary" Command="{Binding KaldirVazgecCommand}" />
+            <Button Content="Evet, Kaldır" Classes="danger" Command="{Binding KaldirOnaylaCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,155 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AracKiralama.App.ViewModels"
+             xmlns:svc="using:AracKiralama.App.Services"
+             xmlns:models="using:AracKiralama.App.Models"
+             x:Class="AracKiralama.App.Views.AdminReportsView"
+             x:DataType="vm:AdminReportsViewModel">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="16">
+      <!-- Dönem Seçici -->
+      <Border Classes="card" Padding="14">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <TextBlock Text="Rapor Dönemi:" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{Binding DonemSecenekleri}"
+                      SelectedItem="{Binding SeciliDonem}"
+                      Width="210">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:DonemSecenek">
+                  <TextBlock Text="{Binding Etiket}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <Button Grid.Column="2" Content="↻ Raporu Yenile" Classes="secondary" Command="{Binding YukleCommand}" />
+        </Grid>
+      </Border>
+
+      <!-- Özet KPI Kartları -->
+      <Grid ColumnDefinitions="*,*,*,*,*">
+        <Border Grid.Column="0" Classes="kpi-card" Margin="0,0,8,0">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Tamamlanan Gelir" Classes="muted" FontSize="12" />
+            <TextBlock Text="{Binding Ozet.ToplamGelirMetni}" FontSize="22" FontWeight="Bold" Foreground="#16A34A" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Classes="kpi-card" Margin="4,0">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Tamamlanan Kiralama" Classes="muted" FontSize="12" />
+            <TextBlock Text="{Binding Ozet.TamamlananKiralamaSayisi}" FontSize="24" FontWeight="Bold" Foreground="#2563EB" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="kpi-card" Margin="4,0">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Aktif Kiralama" Classes="muted" FontSize="12" />
+            <TextBlock Text="{Binding Ozet.AktifKiralamaSayisi}" FontSize="24" FontWeight="Bold" Foreground="#4F46E5" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="3" Classes="kpi-card" Margin="4,0">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Müsait / Toplam Filo" Classes="muted" FontSize="12" />
+            <TextBlock FontSize="24" FontWeight="Bold" Foreground="#0F172A">
+              <Run Text="{Binding Ozet.MusaitAracSayisi}" />
+              <Run Text=" / " Foreground="#94A3B8" FontSize="18" />
+              <Run Text="{Binding Ozet.ToplamFiloSayisi}" FontSize="18" Foreground="#64748B" />
+            </TextBlock>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="4" Classes="kpi-card" Margin="8,0,0,0" Background="#FEF2F2" BorderBrush="#FCA5A5">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Gecikmiş İade" Foreground="#991B1B" FontSize="12" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding Ozet.GecikmisIadeSayisi}" FontSize="24" FontWeight="Bold" Foreground="#DC2626" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Grafikler: En Çok Kiralanan Araçlar & Kategoriler -->
+      <Grid ColumnDefinitions="1.1*,1*">
+        <!-- En Çok Kiralanan Araçlar -->
+        <Border Grid.Column="0" Classes="card" Margin="0,0,8,0">
+          <StackPanel Spacing="12">
+            <TextBlock Text="📊 En Çok Kiralanan Araçlar" Classes="section-title" />
+            <ItemsControl ItemsSource="{Binding EnCokKiralananAraclar}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="svc:AracIstatistikItem">
+                  <StackPanel Spacing="4" Margin="0,0,0,10">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Grid.Column="0" FontSize="13" FontWeight="SemiBold">
+                        <Run Text="{Binding AracAdi}" />
+                        <Run Text=" (" Foreground="#64748B" FontWeight="Normal" />
+                        <Run Text="{Binding Plaka}" Foreground="#64748B" FontWeight="Normal" />
+                        <Run Text=")" Foreground="#64748B" FontWeight="Normal" />
+                      </TextBlock>
+                      <TextBlock Grid.Column="1" FontSize="12.5" Foreground="#334155">
+                        <Run Text="{Binding KiralamaSayisi}" FontWeight="Bold" />
+                        <Run Text=" kiralama  •  " Foreground="#94A3B8" />
+                        <Run Text="{Binding GelirMetni}" FontWeight="SemiBold" Foreground="#16A34A" />
+                      </TextBlock>
+                    </Grid>
+                    <Border Background="#F1F5F9" Height="12" CornerRadius="6" HorizontalAlignment="Stretch">
+                      <Border Background="#2563EB"
+                              Height="12"
+                              CornerRadius="6"
+                              Width="{Binding YuzdeGenislik}"
+                              HorizontalAlignment="Left" />
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- En Çok Kiralanan Kategoriler -->
+        <Border Grid.Column="1" Classes="card" Margin="8,0,0,0">
+          <StackPanel Spacing="12">
+            <TextBlock Text="📈 En Çok Kiralanan Kategoriler" Classes="section-title" />
+            <ItemsControl ItemsSource="{Binding EnCokKiralananKategoriler}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="svc:KategoriIstatistikItem">
+                  <StackPanel Spacing="4" Margin="0,0,0,10">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Grid.Column="0" Text="{Binding Kategori}" FontSize="13" FontWeight="SemiBold" />
+                      <TextBlock Grid.Column="1" FontSize="12.5" Foreground="#334155">
+                        <Run Text="{Binding KiralamaSayisi}" FontWeight="Bold" />
+                        <Run Text=" kiralama  •  " Foreground="#94A3B8" />
+                        <Run Text="{Binding GelirMetni}" FontWeight="SemiBold" Foreground="#16A34A" />
+                      </TextBlock>
+                    </Grid>
+                    <Border Background="#F1F5F9" Height="12" CornerRadius="6" HorizontalAlignment="Stretch">
+                      <Border Background="#10B981"
+                              Height="12"
+                              CornerRadius="6"
+                              Width="{Binding YuzdeGenislik}"
+                              HorizontalAlignment="Left" />
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Gecikmiş İadeler Tablosu -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="⚠ Gecikmiş İadeler Listesi" Classes="section-title" Foreground="#B91C1C" />
+          <DataGrid ItemsSource="{Binding GecikmisIadeler}" AutoGenerateColumns="False" IsReadOnly="True" Height="210">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="#" Binding="{Binding Id}" Width="60" />
+              <DataGridTextColumn Header="Plaka" Binding="{Binding Arac.Plaka}" Width="115" />
+              <DataGridTextColumn Header="Araç" Binding="{Binding Arac.BaslikVeYil}" Width="180" />
+              <DataGridTextColumn Header="Müşteri" Binding="{Binding Musteri.AdSoyad}" Width="160" />
+              <DataGridTextColumn Header="Telefon" Binding="{Binding Musteri.Telefon}" Width="135" />
+              <DataGridTextColumn Header="Planlanan İade" Binding="{Binding BitisTarihi, StringFormat='{}{0:dd.MM.yyyy}'}" Width="120" />
+              <DataGridTextColumn Header="Durum" Binding="{Binding DurumGosterim}" Width="140" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

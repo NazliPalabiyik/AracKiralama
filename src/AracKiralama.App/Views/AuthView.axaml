@@ -1,0 +1,235 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AracKiralama.App.ViewModels"
+             x:Class="AracKiralama.App.Views.AuthView"
+             x:DataType="vm:AuthViewModel">
+
+  <Grid Background="#0F172A">
+    <Grid ColumnDefinitions="1.1*,1*" MaxWidth="1080" MaxHeight="680" Margin="28" VerticalAlignment="Center" HorizontalAlignment="Center">
+      <!-- Sol Tanıtım ve Bilgi Paneli -->
+      <Border Grid.Column="0"
+              CornerRadius="16,0,0,16"
+              Padding="38">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#1E3A8A" />
+            <GradientStop Offset="1" Color="#2563EB" />
+          </LinearGradientBrush>
+        </Border.Background>
+
+        <DockPanel LastChildFill="False">
+          <StackPanel DockPanel.Dock="Top" Spacing="14">
+            <Border Background="#3B82F6" CornerRadius="12" Width="54" Height="54" HorizontalAlignment="Left">
+              <TextBlock Text="🚗" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+
+            <TextBlock Text="Araç Kiralama Yönetim Sistemi"
+                       Foreground="White"
+                       FontSize="28"
+                       FontWeight="Bold"
+                       TextWrapping="Wrap" />
+
+            <TextBlock Text="Kırklareli Üniversitesi Yazılım Mühendisliği • Görsel Programlama Projesi"
+                       Foreground="#BFDBFE"
+                       FontSize="13"
+                       TextWrapping="Wrap" />
+
+            <StackPanel Spacing="10" Margin="0,16,0,0">
+              <TextBlock Text="✓ Müşteriler için gelişmiş filtreleme, canlı ücret hesaplama ve süreç takibi"
+                         Foreground="#E0F2FE" FontSize="13" TextWrapping="Wrap" />
+              <TextBlock Text="✓ Personel için talep onayı, kilometre/hasar teslim-iade kaydı ve günlük özet"
+                         Foreground="#E0F2FE" FontSize="13" TextWrapping="Wrap" />
+              <TextBlock Text="✓ Yöneticiler için filo yönetimi, kullanıcı/rol kontrolü ve gelir raporları"
+                         Foreground="#E0F2FE" FontSize="13" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Hızlı Test Hesapları (Nielsen: Hatırlamak yerine tanıma) -->
+          <Border DockPanel.Dock="Bottom"
+                  Background="#22FFFFFF"
+                  CornerRadius="12"
+                  Padding="16"
+                  Margin="0,20,0,0">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Hızlı Demo Giriş Hesapları"
+                         Foreground="White"
+                         FontWeight="SemiBold"
+                         FontSize="13" />
+              <TextBlock Text="Aşağıdaki rollerden birine tıklayarak giriş bilgilerini otomatik doldurabilirsiniz:"
+                         Foreground="#DBEAFE"
+                         FontSize="11.5"
+                         TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Müşteri"
+                        Command="{Binding DemoDoldurCommand}"
+                        CommandParameter="Musteri"
+                        Background="#FFFFFF"
+                        Foreground="#1E3A8A"
+                        FontWeight="SemiBold"
+                        CornerRadius="7"
+                        Padding="12,6"
+                        Cursor="Hand" />
+                <Button Content="Personel"
+                        Command="{Binding DemoDoldurCommand}"
+                        CommandParameter="Personel"
+                        Background="#FFFFFF"
+                        Foreground="#1E3A8A"
+                        FontWeight="SemiBold"
+                        CornerRadius="7"
+                        Padding="12,6"
+                        Cursor="Hand" />
+                <Button Content="Yönetici"
+                        Command="{Binding DemoDoldurCommand}"
+                        CommandParameter="Yonetici"
+                        Background="#FFFFFF"
+                        Foreground="#1E3A8A"
+                        FontWeight="SemiBold"
+                        CornerRadius="7"
+                        Padding="12,6"
+                        Cursor="Hand" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </DockPanel>
+      </Border>
+
+      <!-- Sağ Form Paneli -->
+      <Border Grid.Column="1"
+              Background="#FFFFFF"
+              CornerRadius="0,16,16,0"
+              Padding="38">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="16" VerticalAlignment="Center">
+            <!-- Sekme Geçişi -->
+            <Border Background="#F1F5F9" CornerRadius="10" Padding="4">
+              <Grid ColumnDefinitions="*,*">
+                <Button Grid.Column="0"
+                        Content="Giriş Yap"
+                        Command="{Binding GirisModunaGecCommand}"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        CornerRadius="8"
+                        Padding="10,9"
+                        FontWeight="SemiBold"
+                        Classes.primary="{Binding GirisModuMu}"
+                        Classes.secondary="{Binding KayitModuMu}" />
+                <Button Grid.Column="1"
+                        Content="Kayıt Ol"
+                        Command="{Binding KayitModunaGecCommand}"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        CornerRadius="8"
+                        Padding="10,9"
+                        FontWeight="SemiBold"
+                        Classes.primary="{Binding KayitModuMu}"
+                        Classes.secondary="{Binding GirisModuMu}" />
+              </Grid>
+            </Border>
+
+            <!-- Hata / Bilgi Mesajları -->
+            <Border Classes="error-banner" IsVisible="{Binding HataVarMi}">
+              <TextBlock Text="{Binding HataMesaji}"
+                         Foreground="#991B1B"
+                         FontSize="13"
+                         TextWrapping="Wrap" />
+            </Border>
+
+            <Border Classes="success-banner" IsVisible="{Binding BilgiVarMi}">
+              <TextBlock Text="{Binding BilgiMesaji}"
+                         Foreground="#166534"
+                         FontSize="13"
+                         TextWrapping="Wrap" />
+            </Border>
+
+            <!-- GİRİŞ FORMU -->
+            <StackPanel Spacing="14" IsVisible="{Binding GirisModuMu}">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Hesabınıza Giriş Yapın" FontSize="20" FontWeight="Bold" />
+                <TextBlock Text="E-posta adresiniz ve parolanız ile devam edin." Classes="muted" />
+              </StackPanel>
+
+              <StackPanel>
+                <TextBlock Text="E-posta Adresi" Classes="field-label" />
+                <TextBox Text="{Binding GirisEposta}"
+                         Watermark="ornek@arackiralama.com" />
+              </StackPanel>
+
+              <StackPanel>
+                <TextBlock Text="Parola" Classes="field-label" />
+                <TextBox Text="{Binding GirisParola}"
+                         PasswordChar="•"
+                         Watermark="Parolanızı giriniz" />
+              </StackPanel>
+
+              <Button Content="Giriş Yap"
+                      Classes="primary"
+                      Command="{Binding GirisYapCommand}"
+                      IsEnabled="{Binding !YukleniyorMu}"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center"
+                      Margin="0,6,0,0" />
+            </StackPanel>
+
+            <!-- KAYIT FORMU -->
+            <StackPanel Spacing="12" IsVisible="{Binding KayitModuMu}">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Yeni Müşteri Hesabı" FontSize="20" FontWeight="Bold" />
+                <TextBlock Text="Tüm alanların doldurulması zorunludur." Classes="muted" />
+              </StackPanel>
+
+              <StackPanel>
+                <TextBlock Text="Ad Soyad *" Classes="field-label" />
+                <TextBox Text="{Binding KayitAdSoyad}" Watermark="Örn: Zeynep Arslan" />
+              </StackPanel>
+
+              <StackPanel>
+                <TextBlock Text="E-posta Adresi *" Classes="field-label" />
+                <TextBox Text="{Binding KayitEposta}" Watermark="ornek@eposta.com" />
+              </StackPanel>
+
+              <StackPanel>
+                <TextBlock Text="Telefon *" Classes="field-label" />
+                <TextBox Text="{Binding KayitTelefon}" Watermark="05XX XXX XX XX" />
+              </StackPanel>
+
+              <StackPanel Spacing="6">
+                <TextBlock Text="Parola *" Classes="field-label" />
+                <TextBox Text="{Binding KayitParola}"
+                         PasswordChar="•"
+                         Watermark="En az 8 karakter, büyük/küçük harf ve rakam" />
+
+                <!-- Canlı Parola Gücü Göstergesi (Nielsen: Sistem Durumunun Görünürlüğü) -->
+                <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
+                  <ProgressBar Grid.Column="0"
+                               Minimum="0"
+                               Maximum="100"
+                               Value="{Binding ParolaGucuPuan}"
+                               Height="6"
+                               Foreground="{Binding ParolaGucuRenk, Converter={StaticResource HexColorToBrushConverter}}"
+                               VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1"
+                             Text="{Binding ParolaGucuEtiket}"
+                             Foreground="{Binding ParolaGucuRenk, Converter={StaticResource HexColorToBrushConverter}}"
+                             FontSize="11.5"
+                             FontWeight="SemiBold"
+                             Margin="10,0,0,0" />
+                </Grid>
+                <TextBlock Text="Kural: En az 8 karakter, 1 büyük harf, 1 küçük harf ve 1 rakam."
+                           FontSize="11"
+                           Foreground="#64748B" />
+              </StackPanel>
+
+              <Button Content="Kayıt Ol"
+                      Classes="primary"
+                      Command="{Binding KayitOlCommand}"
+                      IsEnabled="{Binding !YukleniyorMu}"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center"
+                      Margin="0,4,0,0" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

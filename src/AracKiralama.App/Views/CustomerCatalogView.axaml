@@ -1,0 +1,343 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AracKiralama.App.ViewModels"
+             xmlns:models="using:AracKiralama.App.Models"
+             x:Class="AracKiralama.App.Views.CustomerCatalogView"
+             x:DataType="vm:CustomerCatalogViewModel">
+
+  <Grid>
+    <!-- Ana Katalog Görünümü -->
+    <DockPanel LastChildFill="True">
+      <!-- Bildirim Banner -->
+      <Border DockPanel.Dock="Top"
+              Classes="success-banner"
+              Margin="0,0,0,12"
+              IsVisible="{Binding BilgiVarMi}">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Grid.Column="0"
+                     Text="{Binding BilgiMesaji}"
+                     Foreground="#166534"
+                     FontWeight="Medium"
+                     VerticalAlignment="Center"
+                     TextWrapping="Wrap" />
+          <Button Grid.Column="1"
+                  Content="Kiralamalarımı Gör →"
+                  Classes="success"
+                  Command="{Binding KiralamalarimaGitCommand}"
+                  Margin="12,0,0,0" />
+        </Grid>
+      </Border>
+
+      <!-- Arama ve Filtre Paneli -->
+      <Border DockPanel.Dock="Top" Classes="card" Margin="0,0,0,16" Padding="16">
+        <StackPanel Spacing="12">
+          <!-- Satır 1: Hızlı Arama + Temizle -->
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBox Grid.Column="0"
+                     Text="{Binding AramaMetni}"
+                     Watermark="🔍 Hızlı arama: marka, model, plaka, kategori, yakıt..." />
+            <CheckBox Grid.Column="1"
+                      Content="Sadece Müsait Araçlar"
+                      IsChecked="{Binding SadeceMusait}"
+                      VerticalAlignment="Center"
+                      Margin="14,0" />
+            <Button Grid.Column="2"
+                    Content="Filtreleri Temizle"
+                    Classes="secondary"
+                    Command="{Binding FiltreleriTemizleCommand}" />
+          </Grid>
+
+          <!-- Satır 2: Detaylı Filtreler -->
+          <WrapPanel Orientation="Horizontal">
+            <StackPanel Margin="0,0,10,6" Width="130">
+              <TextBlock Text="Marka" Classes="field-label" />
+              <ComboBox ItemsSource="{Binding Markalar}"
+                        SelectedItem="{Binding SeciliMarka}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+
+            <StackPanel Margin="0,0,10,6" Width="135">
+              <TextBlock Text="Model" Classes="field-label" />
+              <ComboBox ItemsSource="{Binding Modeller}"
+                        SelectedItem="{Binding SeciliModel}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+
+            <StackPanel Margin="0,0,10,6" Width="125">
+              <TextBlock Text="Kategori" Classes="field-label" />
+              <ComboBox ItemsSource="{Binding Kategoriler}"
+                        SelectedItem="{Binding SeciliKategori}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+
+            <StackPanel Margin="0,0,10,6" Width="115">
+              <TextBlock Text="Yakıt Türü" Classes="field-label" />
+              <ComboBox ItemsSource="{Binding YakitTurleri}"
+                        SelectedItem="{Binding SeciliYakit}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+
+            <StackPanel Margin="0,0,10,6" Width="115">
+              <TextBlock Text="Vites Türü" Classes="field-label" />
+              <ComboBox ItemsSource="{Binding VitesTurleri}"
+                        SelectedItem="{Binding SeciliVites}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+
+            <StackPanel Margin="0,0,10,6" Width="105">
+              <TextBlock Text="Min Ücret (₺)" Classes="field-label" />
+              <TextBox Text="{Binding MinUcretMetni}" Watermark="0" />
+            </StackPanel>
+
+            <StackPanel Margin="0,0,10,6" Width="105">
+              <TextBlock Text="Max Ücret (₺)" Classes="field-label" />
+              <TextBox Text="{Binding MaxUcretMetni}" Watermark="5000" />
+            </StackPanel>
+
+            <Button Content="Uygula"
+                    Classes="primary"
+                    Command="{Binding FiltreleCommand}"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,0,6" />
+          </WrapPanel>
+
+          <TextBlock Classes="muted">
+            <Run Text="Toplam " />
+            <Run Text="{Binding SonucSayisi}" FontWeight="Bold" Foreground="#0F172A" />
+            <Run Text=" araç listeleniyor" />
+          </TextBlock>
+        </StackPanel>
+      </Border>
+
+      <!-- Araç Kartları -->
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <Border Classes="card" IsVisible="{Binding SonucYokMu}" Padding="36">
+            <StackPanel HorizontalAlignment="Center" Spacing="10">
+              <TextBlock Text="Seçtiğiniz filtrelere uygun araç bulunamadı."
+                         FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+              <Button Content="Filtreleri Sıfırla"
+                      Classes="primary"
+                      Command="{Binding FiltreleriTemizleCommand}"
+                      HorizontalAlignment="Center" />
+            </StackPanel>
+          </Border>
+
+          <ItemsControl ItemsSource="{Binding Araclar}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:Arac">
+                <Border Classes="card" Width="305" Margin="0,0,16,16" Padding="0">
+                  <StackPanel>
+                    <!-- Araç Fotoğrafı & Durum Rozeti -->
+                    <Grid Height="168">
+                      <Border CornerRadius="12,12,0,0" ClipToBounds="True">
+                        <Image Source="{Binding FotografYolu, Converter={StaticResource ImagePathConverter}}"
+                               Stretch="UniformToFill" />
+                      </Border>
+                      <Border Background="{Binding DurumArkaPlan, Converter={StaticResource HexColorToBrushConverter}}"
+                              CornerRadius="12"
+                              Padding="10,4"
+                              HorizontalAlignment="Right"
+                              VerticalAlignment="Top"
+                              Margin="10">
+                        <TextBlock Text="{Binding DurumMetni}"
+                                   Foreground="{Binding DurumYaziRengi, Converter={StaticResource HexColorToBrushConverter}}"
+                                   FontSize="11.5"
+                                   FontWeight="Bold" />
+                      </Border>
+                    </Grid>
+
+                    <!-- Araç Bilgileri -->
+                    <StackPanel Margin="16" Spacing="8">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0">
+                          <TextBlock Text="{Binding BaslikVeYil}"
+                                     FontSize="16"
+                                     FontWeight="Bold"
+                                     TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Plaka}" Classes="muted" FontSize="12" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Background="#F1F5F9" CornerRadius="6" Padding="8,4" VerticalAlignment="Top">
+                          <TextBlock Text="{Binding Kategori}" FontSize="11" FontWeight="SemiBold" Foreground="#334155" />
+                        </Border>
+                      </Grid>
+
+                      <WrapPanel Orientation="Horizontal" Margin="0,2">
+                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="7,3" Margin="0,0,6,4">
+                          <TextBlock Text="{Binding YakitTuru}" FontSize="11.5" Foreground="#475569" />
+                        </Border>
+                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="7,3" Margin="0,0,6,4">
+                          <TextBlock Text="{Binding VitesTuru}" FontSize="11.5" Foreground="#475569" />
+                        </Border>
+                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="7,3" Margin="0,0,6,4">
+                          <TextBlock Text="{Binding KilometreMetni}" FontSize="11.5" Foreground="#475569" />
+                        </Border>
+                      </WrapPanel>
+
+                      <Border BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Günlük Ücret" FontSize="11" Foreground="#64748B" />
+                            <TextBlock Text="{Binding GunlukUcretMetni}"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="#1D4ED8" />
+                          </StackPanel>
+                          <Button Grid.Column="1"
+                                  Content="İncele &amp; Kirala"
+                                  Classes="primary"
+                                  Command="{Binding $parent[UserControl].((vm:CustomerCatalogViewModel)DataContext).DetayAcCommand}"
+                                  CommandParameter="{Binding}" />
+                        </Grid>
+                      </Border>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+
+    <!-- Araç Detay ve Kiralama Talebi Modal Overlay -->
+    <Border Background="#990F172A"
+            IsVisible="{Binding DetayAcikMi}"
+            CornerRadius="10">
+      <Border Classes="card"
+              MaxWidth="840"
+              MaxHeight="710"
+              VerticalAlignment="Center"
+              HorizontalAlignment="Center"
+              Padding="22"
+              Margin="16">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="16" DataContext="{Binding}">
+            <!-- Başlık -->
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Grid.Column="0">
+                <TextBlock Text="{Binding SeciliArac.BaslikVeYil}" FontSize="22" FontWeight="Bold" />
+                <TextBlock Classes="muted">
+                  <Run Text="Plaka: " />
+                  <Run Text="{Binding SeciliArac.Plaka}" FontWeight="SemiBold" Foreground="#0F172A" />
+                  <Run Text="  •  " />
+                  <Run Text="{Binding SeciliArac.Kategori}" />
+                </TextBlock>
+              </StackPanel>
+              <Button Grid.Column="1"
+                      Content="✕ Kapat"
+                      Classes="secondary"
+                      Command="{Binding DetayKapatCommand}" />
+            </Grid>
+
+            <!-- Üst Bölüm: Fotoğraf + Özellikler -->
+            <Grid ColumnDefinitions="1.1*,1*">
+              <Border Grid.Column="0" CornerRadius="10" ClipToBounds="True" Height="175" Margin="0,0,16,0">
+                <Image Source="{Binding SeciliArac.FotografYolu, Converter={StaticResource ImagePathConverter}}"
+                       Stretch="UniformToFill" />
+              </Border>
+
+              <StackPanel Grid.Column="1" Spacing="8">
+                <Border Background="{Binding SeciliArac.DurumArkaPlan, Converter={StaticResource HexColorToBrushConverter}}"
+                        CornerRadius="8" Padding="10,6" HorizontalAlignment="Left">
+                  <TextBlock Text="{Binding SeciliArac.DurumMetni}"
+                             Foreground="{Binding SeciliArac.DurumYaziRengi, Converter={StaticResource HexColorToBrushConverter}}"
+                             FontWeight="Bold" />
+                </Border>
+
+                <TextBlock Text="{Binding SeciliArac.GunlukUcretMetni}"
+                           FontSize="22" FontWeight="Bold" Foreground="#1D4ED8" />
+
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" Margin="0,4">
+                  <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,2">
+                    <Run Text="Yakıt: " Foreground="#64748B" />
+                    <Run Text="{Binding SeciliArac.YakitTuru}" FontWeight="SemiBold" />
+                  </TextBlock>
+                  <TextBlock Grid.Row="0" Grid.Column="1" Margin="0,2">
+                    <Run Text="Vites: " Foreground="#64748B" />
+                    <Run Text="{Binding SeciliArac.VitesTuru}" FontWeight="SemiBold" />
+                  </TextBlock>
+                  <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,2">
+                    <Run Text="Kilometre: " Foreground="#64748B" />
+                    <Run Text="{Binding SeciliArac.KilometreMetni}" FontWeight="SemiBold" />
+                  </TextBlock>
+                  <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,2">
+                    <Run Text="Model Yılı: " Foreground="#64748B" />
+                    <Run Text="{Binding SeciliArac.ModelYili}" FontWeight="SemiBold" />
+                  </TextBlock>
+                </Grid>
+
+                <TextBlock Text="{Binding SeciliArac.Aciklama}"
+                           Classes="muted"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+            </Grid>
+
+            <!-- Kiralama Talebi ve Tarih Seçimi -->
+            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="16">
+              <StackPanel Spacing="12">
+                <TextBlock Text="Kiralama Talebi Oluştur" Classes="section-title" />
+
+                <Border Classes="error-banner" IsVisible="{Binding TalepHataVarMi}">
+                  <TextBlock Text="{Binding TalepHataMesaji}" Foreground="#991B1B" TextWrapping="Wrap" />
+                </Border>
+
+                <Grid ColumnDefinitions="*,*">
+                  <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                    <TextBlock Text="Başlangıç Tarihi" Classes="field-label" />
+                    <DatePicker SelectedDate="{Binding BaslangicTarihi}" HorizontalAlignment="Stretch" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                    <TextBlock Text="Bitiş Tarihi (Hariç)" Classes="field-label" />
+                    <DatePicker SelectedDate="{Binding BitisTarihi}" HorizontalAlignment="Stretch" />
+                  </StackPanel>
+                </Grid>
+
+                <StackPanel>
+                  <TextBlock Text="Müşteri Notu (İsteğe Bağlı)" Classes="field-label" />
+                  <TextBox Text="{Binding MusteriNotu}" Watermark="Örn: Bebek koltuğu veya teslim saati tercihi..." />
+                </StackPanel>
+
+                <!-- Canlı Süre ve Ücret Özeti -->
+                <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="8" Padding="14">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0">
+                      <TextBlock FontSize="13" Foreground="#1E40AF">
+                        <Run Text="Hesaplanan Süre: " />
+                        <Run Text="{Binding HesaplananGunSayisi}" FontWeight="Bold" />
+                        <Run Text=" gün  ×  " />
+                        <Run Text="{Binding SeciliArac.GunlukUcretMetni}" FontWeight="SemiBold" />
+                      </TextBlock>
+                      <TextBlock Text="Kiralama süresi bitiş günü hariç gün farkı olarak hesaplanır."
+                                 FontSize="11" Foreground="#3B82F6" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                      <TextBlock Text="Toplam Ücret" FontSize="11" Foreground="#1E40AF" HorizontalAlignment="Right" />
+                      <TextBlock Text="{Binding HesaplananUcretMetni}"
+                                 FontSize="20" FontWeight="Bold" Foreground="#1D4ED8" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                  <Button Content="Vazgeç"
+                          Classes="secondary"
+                          Command="{Binding DetayKapatCommand}" />
+                  <Button Content="Kiralama Talebi Oluştur"
+                          Classes="primary"
+                          IsEnabled="{Binding TarihlerGecerliMi}"
+                          Command="{Binding TalepOlusturCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>

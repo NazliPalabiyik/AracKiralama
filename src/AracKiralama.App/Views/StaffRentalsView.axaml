@@ -1,0 +1,265 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AracKiralama.App.ViewModels"
+             xmlns:models="using:AracKiralama.App.Models"
+             x:Class="AracKiralama.App.Views.StaffRentalsView"
+             x:DataType="vm:StaffRentalsViewModel">
+
+  <DockPanel LastChildFill="True">
+    <!-- Bildirim ve Filtre Çubuğu -->
+    <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,14">
+      <Border Classes="error-banner" IsVisible="{Binding HataVarMi}">
+        <TextBlock Text="{Binding HataMesaji}" Foreground="#991B1B" TextWrapping="Wrap" />
+      </Border>
+      <Border Classes="success-banner" IsVisible="{Binding BilgiVarMi}">
+        <TextBlock Text="{Binding BilgiMesaji}" Foreground="#166534" TextWrapping="Wrap" />
+      </Border>
+
+      <Border Classes="card" Padding="14">
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <TextBox Grid.Column="0"
+                   Text="{Binding AramaMetni}"
+                   Watermark="🔍 Müşteri adı, e-posta, telefon, plaka veya talep no ile ara..." />
+          <ComboBox Grid.Column="1"
+                    ItemsSource="{Binding DurumSecenekleri}"
+                    SelectedItem="{Binding SeciliDurumFiltresi}"
+                    Width="170"
+                    Margin="12,0" />
+          <Button Grid.Column="2"
+                  Content="↻ Yenile"
+                  Classes="secondary"
+                  Command="{Binding YukleCommand}" />
+        </Grid>
+      </Border>
+    </StackPanel>
+
+    <!-- Sol: Talep Listesi | Sağ: Durum Değiştirme, Teslim & İade Ekranı -->
+    <Grid ColumnDefinitions="1.35*,1*">
+      <Border Grid.Column="0" Classes="card" Padding="0" Margin="0,0,14,0">
+        <DataGrid ItemsSource="{Binding Kiralamalar}"
+                  SelectedItem="{Binding SeciliKiralama}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserReorderColumns="False"
+                  SelectionMode="Single">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="#" Binding="{Binding Id}" Width="55" />
+            <DataGridTextColumn Header="Müşteri" Binding="{Binding Musteri.AdSoyad}" Width="140" />
+            <DataGridTextColumn Header="Araç" Binding="{Binding Arac.TamAd}" Width="140" />
+            <DataGridTextColumn Header="Plaka" Binding="{Binding Arac.Plaka}" Width="105" />
+            <DataGridTextColumn Header="Tarih Aralığı" Binding="{Binding TarihAraligiMetni}" Width="185" />
+            <DataGridTextColumn Header="Ücret" Binding="{Binding ToplamUcretMetni}" Width="110" />
+            <DataGridTemplateColumn Header="Durum" Width="135">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="models:Kiralama">
+                  <Border Background="{Binding DurumArkaPlan, Converter={StaticResource HexColorToBrushConverter}}"
+                          CornerRadius="10" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,0">
+                    <TextBlock Text="{Binding DurumGosterim}"
+                               Foreground="{Binding DurumYaziRengi, Converter={StaticResource HexColorToBrushConverter}}"
+                               FontSize="11.5" FontWeight="Bold" />
+                  </Border>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </Border>
+
+      <!-- Sağ İşlem Paneli -->
+      <Border Grid.Column="1" Classes="card">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="14">
+            <TextBlock Text="Talep seçmek için soldaki listeden bir satıra tıklayınız."
+                       IsVisible="{Binding !SecimVarMi}"
+                       Classes="muted" />
+
+            <StackPanel Spacing="14" IsVisible="{Binding SecimVarMi}">
+              <!-- Seçili Talep Özeti -->
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0">
+                  <TextBlock FontSize="18" FontWeight="Bold">
+                    <Run Text="Talep #" />
+                    <Run Text="{Binding SeciliKiralama.Id}" />
+                  </TextBlock>
+                  <TextBlock Text="{Binding SeciliKiralama.Arac.BaslikVeYil}" Classes="muted" />
+                </StackPanel>
+                <Border Grid.Column="1"
+                        Background="{Binding SeciliKiralama.DurumArkaPlan, Converter={StaticResource HexColorToBrushConverter}}"
+                        CornerRadius="12" Padding="10,4" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding SeciliKiralama.DurumGosterim}"
+                             Foreground="{Binding SeciliKiralama.DurumYaziRengi, Converter={StaticResource HexColorToBrushConverter}}"
+                             FontSize="12" FontWeight="Bold" />
+                </Border>
+              </Grid>
+
+              <!-- Müşteri & Araç Detayları -->
+              <Border Background="#F8FAFC" CornerRadius="8" Padding="12">
+                <StackPanel Spacing="5">
+                  <TextBlock Text="Müşteri Bilgileri" FontWeight="SemiBold" FontSize="12.5" Foreground="#334155" />
+                  <TextBlock FontSize="13">
+                    <Run Text="{Binding SeciliKiralama.Musteri.AdSoyad}" FontWeight="SemiBold" />
+                    <Run Text="  •  " Foreground="#94A3B8" />
+                    <Run Text="{Binding SeciliKiralama.Musteri.Telefon}" />
+                  </TextBlock>
+                  <TextBlock Text="{Binding SeciliKiralama.Musteri.Eposta}" Classes="muted" FontSize="12" />
+
+                  <Border BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Margin="0,6" />
+
+                  <TextBlock Text="Kiralama Bilgileri" FontWeight="SemiBold" FontSize="12.5" Foreground="#334155" />
+                  <TextBlock FontSize="13">
+                    <Run Text="Plaka: " Foreground="#64748B" />
+                    <Run Text="{Binding SeciliKiralama.Arac.Plaka}" FontWeight="SemiBold" />
+                    <Run Text="  •  Mevcut Km: " Foreground="#64748B" />
+                    <Run Text="{Binding SeciliKiralama.Arac.KilometreMetni}" FontWeight="SemiBold" />
+                  </TextBlock>
+                  <TextBlock FontSize="13">
+                    <Run Text="Tarih: " Foreground="#64748B" />
+                    <Run Text="{Binding SeciliKiralama.TarihAraligiMetni}" FontWeight="SemiBold" />
+                  </TextBlock>
+                  <TextBlock FontSize="13">
+                    <Run Text="Toplam Ücret: " Foreground="#64748B" />
+                    <Run Text="{Binding SeciliKiralama.ToplamUcretMetni}" FontWeight="Bold" Foreground="#1D4ED8" />
+                  </TextBlock>
+                  <TextBlock FontSize="12.5" IsVisible="{Binding SeciliKiralama.MusteriNotu, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Run Text="Müşteri Notu: " Foreground="#64748B" />
+                    <Run Text="{Binding SeciliKiralama.MusteriNotu}" />
+                  </TextBlock>
+                </StackPanel>
+              </Border>
+
+              <!-- 1. BEKLEMEDE: Onayla / Reddet -->
+              <Border Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="10" Padding="14"
+                      IsVisible="{Binding OnayRedPaneliAcik}">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="Talep Onay / Red İşlemi" Classes="section-title" />
+                  <TextBlock Text="Onay sırasında araç müsaitliği ve tarih çakışması otomatik olarak yeniden kontrol edilir."
+                             FontSize="12" Foreground="#92400E" TextWrapping="Wrap" />
+
+                  <Button Content="✓ Talebi Onayla"
+                          Classes="success"
+                          Command="{Binding OnaylaCommand}"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" />
+
+                  <Border BorderBrush="#FDE68A" BorderThickness="0,1,0,0" Margin="0,4" />
+
+                  <StackPanel>
+                    <TextBlock Text="Red Nedeni (Reddedilecekse)" Classes="field-label" />
+                    <TextBox Text="{Binding RedNedeni}" Watermark="Örn: Belge eksikliği veya araç planlaması" />
+                  </StackPanel>
+
+                  <Button Content="✕ Talebi Reddet"
+                          Classes="danger"
+                          Command="{Binding ReddetCommand}"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" />
+                </StackPanel>
+              </Border>
+
+              <!-- 2. ONAYLANDI: Araç Teslim Formu -->
+              <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="10" Padding="14"
+                      IsVisible="{Binding TeslimPaneliAcik}">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="Araç Teslim İşlemi (Onaylandı → Kiralandı)" Classes="section-title" />
+
+                  <StackPanel>
+                    <TextBlock Text="Teslim Tarihi" Classes="field-label" />
+                    <DatePicker SelectedDate="{Binding TeslimTarihi}" HorizontalAlignment="Stretch" />
+                  </StackPanel>
+
+                  <StackPanel>
+                    <TextBlock Text="Teslim Kilometresi *" Classes="field-label" />
+                    <TextBox Text="{Binding TeslimKilometresiMetni}" Watermark="Örn: 24500" />
+                  </StackPanel>
+
+                  <StackPanel>
+                    <TextBlock Text="Teslim Hasar / Durum Notu" Classes="field-label" />
+                    <TextBox Text="{Binding TeslimHasarNotu}"
+                             AcceptsReturn="True"
+                             Height="68"
+                             TextWrapping="Wrap"
+                             Watermark="Teslim anındaki çizik, yakıt seviyesi veya aksesuar bilgisi..." />
+                  </StackPanel>
+
+                  <Button Content="🔑 Aracı Müşteriye Teslim Et"
+                          Classes="primary"
+                          Command="{Binding TeslimEtCommand}"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" />
+                </StackPanel>
+              </Border>
+
+              <!-- 3. KİRALANDI: Araç İade Formu -->
+              <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="10" Padding="14"
+                      IsVisible="{Binding IadePaneliAcik}">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="Araç İade İşlemi (Kiralandı → İade Edildi)" Classes="section-title" />
+
+                  <TextBlock FontSize="12.5" Foreground="#334155">
+                    <Run Text="Teslim Kilometresi: " Foreground="#64748B" />
+                    <Run Text="{Binding SeciliKiralama.TeslimKilometresi}" FontWeight="Bold" />
+                    <Run Text=" km" />
+                  </TextBlock>
+
+                  <TextBlock Text="{Binding TahminiGecikmeBilgisi}"
+                             FontSize="12.5" FontWeight="SemiBold" Foreground="#B45309" TextWrapping="Wrap" />
+
+                  <StackPanel>
+                    <TextBlock Text="İade Tarihi" Classes="field-label" />
+                    <DatePicker SelectedDate="{Binding IadeTarihi}" HorizontalAlignment="Stretch" />
+                  </StackPanel>
+
+                  <StackPanel>
+                    <TextBlock Text="İade Kilometresi * (Teslim km'sinden düşük olamaz)" Classes="field-label" />
+                    <TextBox Text="{Binding IadeKilometresiMetni}" Watermark="İade anındaki kilometre" />
+                  </StackPanel>
+
+                  <StackPanel>
+                    <TextBlock Text="İade Hasar / Kontrol Notu" Classes="field-label" />
+                    <TextBox Text="{Binding IadeHasarNotu}"
+                             AcceptsReturn="True"
+                             Height="68"
+                             TextWrapping="Wrap"
+                             Watermark="İade kontrolünde tespit edilen hasar veya notlar..." />
+                  </StackPanel>
+
+                  <Button Content="✓ Aracı İade Al ve Talebi Kapat"
+                          Classes="success"
+                          Command="{Binding IadeAlCommand}"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" />
+                </StackPanel>
+              </Border>
+
+              <!-- 4. TAMAMLANMIŞ / KAPALI KAYIT ÖZETİ -->
+              <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14"
+                      IsVisible="{Binding SaltOkunurPanelAcik}">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="Kapanmış Kayıt Detayları" Classes="section-title" />
+                  <TextBlock Text="Bu talep son durumuna ulaştığı için yeni durum geçişi yapılamaz." Classes="muted" FontSize="12" />
+                  <TextBlock FontSize="12.5" IsVisible="{Binding SeciliKiralama.TeslimKilometresi, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Run Text="Teslim Km: " Foreground="#64748B" />
+                    <Run Text="{Binding SeciliKiralama.TeslimKilometresi}" FontWeight="SemiBold" />
+                    <Run Text="  |  Not: " Foreground="#64748B" />
+                    <Run Text="{Binding SeciliKiralama.TeslimHasarNotu}" />
+                  </TextBlock>
+                  <TextBlock FontSize="12.5" IsVisible="{Binding SeciliKiralama.IadeKilometresi, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Run Text="İade Km: " Foreground="#64748B" />
+                    <Run Text="{Binding SeciliKiralama.IadeKilometresi}" FontWeight="SemiBold" />
+                    <Run Text="  |  Not: " Foreground="#64748B" />
+                    <Run Text="{Binding SeciliKiralama.IadeHasarNotu}" />
+                  </TextBlock>
+                  <TextBlock FontSize="12.5" Foreground="#B91C1C"
+                             IsVisible="{Binding SeciliKiralama.RedIptalNedeni, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Run Text="Red / İptal Nedeni: " FontWeight="SemiBold" />
+                    <Run Text="{Binding SeciliKiralama.RedIptalNedeni}" />
+                  </TextBlock>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

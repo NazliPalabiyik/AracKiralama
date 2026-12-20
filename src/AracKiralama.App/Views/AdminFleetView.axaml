@@ -1,0 +1,221 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AracKiralama.App.ViewModels"
+             xmlns:models="using:AracKiralama.App.Models"
+             x:Class="AracKiralama.App.Views.AdminFleetView"
+             x:DataType="vm:AdminFleetViewModel">
+
+  <Grid>
+    <DockPanel LastChildFill="True">
+      <!-- Bildirimler ve Üst Araç Çubuğu -->
+      <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,14">
+        <Border Classes="error-banner" IsVisible="{Binding HataVarMi}">
+          <TextBlock Text="{Binding HataMesaji}" Foreground="#991B1B" TextWrapping="Wrap" />
+        </Border>
+        <Border Classes="success-banner" IsVisible="{Binding BilgiVarMi}">
+          <TextBlock Text="{Binding BilgiMesaji}" Foreground="#166534" TextWrapping="Wrap" />
+        </Border>
+
+        <Border Classes="card" Padding="14">
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBox Grid.Column="0"
+                     Text="{Binding AramaMetni}"
+                     Watermark="🔍 Plaka, marka, model veya kategoriye göre ara..." />
+            <Button Grid.Column="1"
+                    Content="+ Yeni Araç"
+                    Classes="primary"
+                    Command="{Binding YeniAracFormuAcCommand}"
+                    Margin="12,0,8,0" />
+            <Button Grid.Column="2"
+                    Content="↻ Yenile"
+                    Classes="secondary"
+                    Command="{Binding YukleCommand}" />
+          </Grid>
+        </Border>
+      </StackPanel>
+
+      <!-- Sol: Filo Tablosu | Sağ: Araç Ekle / Düzenle Formu -->
+      <Grid ColumnDefinitions="1.3*,1*">
+        <Border Grid.Column="0" Classes="card" Padding="0" Margin="0,0,14,0">
+          <DataGrid ItemsSource="{Binding Araclar}"
+                    SelectedItem="{Binding SeciliArac}"
+                    AutoGenerateColumns="False"
+                    IsReadOnly="True"
+                    SelectionMode="Single">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Plaka" Binding="{Binding Plaka}" Width="110" />
+              <DataGridTextColumn Header="Marka / Model" Binding="{Binding BaslikVeYil}" Width="175" />
+              <DataGridTextColumn Header="Kategori" Binding="{Binding Kategori}" Width="95" />
+              <DataGridTextColumn Header="Yakıt / Vites" Binding="{Binding YakitTuru}" Width="90" />
+              <DataGridTextColumn Header="Km" Binding="{Binding KilometreMetni}" Width="95" />
+              <DataGridTextColumn Header="Günlük Ücret" Binding="{Binding GunlukUcretMetni}" Width="115" />
+              <DataGridTemplateColumn Header="Durum" Width="95">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="models:Arac">
+                    <Border Background="{Binding DurumArkaPlan, Converter={StaticResource HexColorToBrushConverter}}"
+                            CornerRadius="10" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,0">
+                      <TextBlock Text="{Binding DurumMetni}"
+                                 Foreground="{Binding DurumYaziRengi, Converter={StaticResource HexColorToBrushConverter}}"
+                                 FontSize="11.5" FontWeight="Bold" />
+                    </Border>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+        </Border>
+
+        <!-- Sağ Form -->
+        <Border Grid.Column="1" Classes="card">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Text="{Binding FormBaslik}" Classes="section-title" VerticalAlignment="Center" />
+                <Button Grid.Column="1"
+                        Content="Temizle"
+                        Classes="secondary"
+                        Command="{Binding YeniAracFormuAcCommand}"
+                        Padding="10,5" />
+              </Grid>
+
+              <!-- Fotoğraf Önizleme & Seçim -->
+              <Border CornerRadius="10" ClipToBounds="True" Height="130" BorderBrush="#E2E8F0" BorderThickness="1">
+                <Image Source="{Binding FormFotografYolu, Converter={StaticResource ImagePathConverter}}"
+                       Stretch="UniformToFill" />
+              </Border>
+
+              <Grid ColumnDefinitions="*,Auto">
+                <ComboBox Grid.Column="0"
+                          ItemsSource="{Binding HazirFotograflar}"
+                          SelectedItem="{Binding SeciliHazirFotograf}"
+                          HorizontalAlignment="Stretch"
+                          Margin="0,0,8,0">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FotografSecenek">
+                      <TextBlock Text="{Binding Etiket}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Grid.Column="1"
+                        Content="📁 Dosyadan Seç"
+                        Classes="secondary"
+                        Click="OnSelectPhotoClick" />
+              </Grid>
+
+              <Grid ColumnDefinitions="*,*">
+                <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                  <TextBlock Text="Plaka *" Classes="field-label" />
+                  <TextBox Text="{Binding FormPlaka}" Watermark="39 ABC 123" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                  <TextBlock Text="Model Yılı *" Classes="field-label" />
+                  <TextBox Text="{Binding FormModelYili}" Watermark="2025" />
+                </StackPanel>
+              </Grid>
+
+              <Grid ColumnDefinitions="*,*">
+                <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                  <TextBlock Text="Marka *" Classes="field-label" />
+                  <TextBox Text="{Binding FormMarka}" Watermark="Örn: Toyota" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                  <TextBlock Text="Model *" Classes="field-label" />
+                  <TextBox Text="{Binding FormModel}" Watermark="Örn: Corolla" />
+                </StackPanel>
+              </Grid>
+
+              <Grid ColumnDefinitions="*,*,*">
+                <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                  <TextBlock Text="Kategori" Classes="field-label" />
+                  <ComboBox ItemsSource="{Binding Kategoriler}" SelectedItem="{Binding FormKategori}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="3,0">
+                  <TextBlock Text="Yakıt" Classes="field-label" />
+                  <ComboBox ItemsSource="{Binding YakitTurleri}" SelectedItem="{Binding FormYakitTuru}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Margin="5,0,0,0">
+                  <TextBlock Text="Vites" Classes="field-label" />
+                  <ComboBox ItemsSource="{Binding VitesTurleri}" SelectedItem="{Binding FormVitesTuru}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+              </Grid>
+
+              <Grid ColumnDefinitions="*,*,*">
+                <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                  <TextBlock Text="Kilometre *" Classes="field-label" />
+                  <TextBox Text="{Binding FormKilometre}" Watermark="0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="3,0">
+                  <TextBlock Text="Günlük Ücret (₺) *" Classes="field-label" />
+                  <TextBox Text="{Binding FormGunlukUcret}" Watermark="1500" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Margin="5,0,0,0">
+                  <TextBlock Text="Durum" Classes="field-label" />
+                  <ComboBox ItemsSource="{Binding DurumSecenekleri}" SelectedItem="{Binding FormDurum}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+              </Grid>
+
+              <StackPanel>
+                <TextBlock Text="Açıklama" Classes="field-label" />
+                <TextBox Text="{Binding FormAciklama}"
+                         AcceptsReturn="True"
+                         Height="58"
+                         TextWrapping="Wrap"
+                         Watermark="Araç özellikleri ve notlar..." />
+              </StackPanel>
+
+              <Button Content="{Binding KaydetButonMetni}"
+                      Classes="primary"
+                      Command="{Binding KaydetCommand}"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" />
+
+              <!-- Hızlı Bakım / Pasifleştirme / Silme Aksiyonları (Düzenleme Modunda) -->
+              <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12"
+                      IsVisible="{Binding DuzenlemeModuMu}">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Hızlı Durum ve Filo İşlemleri" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155" />
+                  <WrapPanel Orientation="Horizontal">
+                    <Button Content="✓ Müsait Yap"
+                            Classes="success"
+                            Command="{Binding BakimDurumuGuncelleCommand}"
+                            CommandParameter="Musait"
+                            Padding="10,6" Margin="0,0,6,6" />
+                    <Button Content="🔧 Bakıma Al"
+                            Classes="secondary"
+                            Command="{Binding BakimDurumuGuncelleCommand}"
+                            CommandParameter="Bakimda"
+                            Padding="10,6" Margin="0,0,6,6" />
+                    <Button Content="⏸ Pasifleştir"
+                            Classes="secondary"
+                            Command="{Binding BakimDurumuGuncelleCommand}"
+                            CommandParameter="Pasif"
+                            Padding="10,6" Margin="0,0,6,6" />
+                    <Button Content="🗑 Sil / Pasifleştir"
+                            Classes="danger"
+                            Command="{Binding SilOnayAcCommand}"
+                            Padding="10,6" Margin="0,0,0,6" />
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+    </DockPanel>
+
+    <!-- Silme Onay Modalı -->
+    <Border Background="#990F172A" IsVisible="{Binding SilmeOnayAcikMi}" CornerRadius="10">
+      <Border Classes="card" Width="430" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="22">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Aracı Sil / Pasifleştir" FontSize="18" FontWeight="Bold" />
+          <TextBlock Text="Seçili aracı filodan kaldırmak istediğinizden emin misiniz? Geçmiş kiralaması bulunan araçlar veri bütünlüğü için otomatik olarak 'Pasif' duruma alınır."
+                     TextWrapping="Wrap" Classes="muted" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button Content="Vazgeç" Classes="secondary" Command="{Binding SilVazgecCommand}" />
+            <Button Content="Onayla" Classes="danger" Command="{Binding SilOnaylaCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>

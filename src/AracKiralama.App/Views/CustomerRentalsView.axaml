@@ -1,0 +1,167 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AracKiralama.App.ViewModels"
+             xmlns:models="using:AracKiralama.App.Models"
+             x:Class="AracKiralama.App.Views.CustomerRentalsView"
+             x:DataType="vm:CustomerRentalsViewModel">
+
+  <Grid>
+    <DockPanel LastChildFill="True">
+      <!-- Üst Filtre ve Bildirimler -->
+      <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,14">
+        <Border Classes="error-banner" IsVisible="{Binding HataVarMi}">
+          <TextBlock Text="{Binding HataMesaji}" Foreground="#991B1B" TextWrapping="Wrap" />
+        </Border>
+        <Border Classes="success-banner" IsVisible="{Binding BilgiVarMi}">
+          <TextBlock Text="{Binding BilgiMesaji}" Foreground="#166534" TextWrapping="Wrap" />
+        </Border>
+
+        <Border Classes="card" Padding="14">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <TextBlock Text="Durum Filtresi:" VerticalAlignment="Center" FontWeight="SemiBold" />
+              <ComboBox ItemsSource="{Binding FiltreSecenekleri}"
+                        SelectedItem="{Binding SeciliFiltre}"
+                        Width="190" />
+            </StackPanel>
+            <Button Grid.Column="2"
+                    Content="↻ Listeyi Yenile"
+                    Classes="secondary"
+                    Command="{Binding YukleCommand}" />
+          </Grid>
+        </Border>
+      </StackPanel>
+
+      <!-- Kiralama Kartları Listesi -->
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="12">
+          <Border Classes="card" IsVisible="{Binding ListeBosMu}" Padding="36">
+            <TextBlock Text="Bu filtrede gösterilecek kiralama kaydınız bulunmamaktadır."
+                       HorizontalAlignment="Center" Classes="muted" FontSize="15" />
+          </Border>
+
+          <ItemsControl ItemsSource="{Binding Kiralamalar}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:Kiralama">
+                <Border Classes="card" Margin="0,0,0,12" Padding="18">
+                  <StackPanel Spacing="12">
+                    <!-- Üst Özet -->
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Grid.Column="0" Spacing="3">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                          <TextBlock FontSize="17" FontWeight="Bold">
+                            <Run Text="#" />
+                            <Run Text="{Binding Id}" />
+                            <Run Text="  " />
+                            <Run Text="{Binding Arac.BaslikVeYil}" />
+                          </TextBlock>
+                          <Border Background="{Binding DurumArkaPlan, Converter={StaticResource HexColorToBrushConverter}}"
+                                  CornerRadius="12" Padding="10,3" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding DurumGosterim}"
+                                       Foreground="{Binding DurumYaziRengi, Converter={StaticResource HexColorToBrushConverter}}"
+                                       FontSize="12" FontWeight="Bold" />
+                          </Border>
+                        </StackPanel>
+                        <TextBlock Classes="muted">
+                          <Run Text="Plaka: " />
+                          <Run Text="{Binding Arac.Plaka}" FontWeight="SemiBold" Foreground="#0F172A" />
+                          <Run Text="  •  Tarih: " />
+                          <Run Text="{Binding TarihAraligiMetni}" FontWeight="SemiBold" Foreground="#0F172A" />
+                        </TextBlock>
+                      </StackPanel>
+
+                      <StackPanel Grid.Column="1" HorizontalAlignment="Right" Spacing="6">
+                        <TextBlock Text="{Binding ToplamUcretMetni}"
+                                   FontSize="18" FontWeight="Bold" Foreground="#1D4ED8"
+                                   HorizontalAlignment="Right" />
+                        <Button Content="Talebi İptal Et"
+                                Classes="danger"
+                                IsVisible="{Binding MusteriIptalEdebilirMi}"
+                                Command="{Binding $parent[UserControl].((vm:CustomerRentalsViewModel)DataContext).IptalOnayAcCommand}"
+                                CommandParameter="{Binding}"
+                                HorizontalAlignment="Right" />
+                      </StackPanel>
+                    </Grid>
+
+                    <!-- 4 Adımlı Süreç Çubuğu (Nielsen: Sistem Durumunun Görünürlüğü) -->
+                    <Grid ColumnDefinitions="*,*,*,*" IsVisible="{Binding !IptalVeyaRed}">
+                      <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,6,0">
+                        <Border Height="6" CornerRadius="3"
+                                Background="{Binding Adim1Tamam, Converter={StaticResource BoolToStepBrushConverter}}" />
+                        <TextBlock Text="1. Beklemede" FontSize="11.5" FontWeight="SemiBold" Foreground="#334155" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Spacing="4" Margin="3,0">
+                        <Border Height="6" CornerRadius="3"
+                                Background="{Binding Adim2Tamam, Converter={StaticResource BoolToStepBrushConverter}}" />
+                        <TextBlock Text="2. Onaylandı" FontSize="11.5" FontWeight="SemiBold" Foreground="#334155" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Spacing="4" Margin="3,0">
+                        <Border Height="6" CornerRadius="3"
+                                Background="{Binding Adim3Tamam, Converter={StaticResource BoolToStepBrushConverter}}" />
+                        <TextBlock Text="3. Kiralandı" FontSize="11.5" FontWeight="SemiBold" Foreground="#334155" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="3" Spacing="4" Margin="6,0,0,0">
+                        <Border Height="6" CornerRadius="3"
+                                Background="{Binding Adim4Tamam, Converter={StaticResource BoolToStepBrushConverter}}" />
+                        <TextBlock Text="4. İade Edildi" FontSize="11.5" FontWeight="SemiBold" Foreground="#334155" />
+                      </StackPanel>
+                    </Grid>
+
+                    <!-- Teslim / İade / Reddetme Detayları -->
+                    <Border Background="#F8FAFC" CornerRadius="8" Padding="12">
+                      <WrapPanel Orientation="Horizontal">
+                        <TextBlock Margin="0,0,18,4" FontSize="12.5" IsVisible="{Binding TeslimKilometresi, Converter={x:Static ObjectConverters.IsNotNull}}">
+                          <Run Text="Teslim Km: " Foreground="#64748B" />
+                          <Run Text="{Binding TeslimKilometresi}" FontWeight="SemiBold" />
+                        </TextBlock>
+                        <TextBlock Margin="0,0,18,4" FontSize="12.5" IsVisible="{Binding IadeKilometresi, Converter={x:Static ObjectConverters.IsNotNull}}">
+                          <Run Text="İade Km: " Foreground="#64748B" />
+                          <Run Text="{Binding IadeKilometresi}" FontWeight="SemiBold" />
+                        </TextBlock>
+                        <TextBlock Margin="0,0,18,4" FontSize="12.5" IsVisible="{Binding TeslimHasarNotu, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                          <Run Text="Teslim Notu: " Foreground="#64748B" />
+                          <Run Text="{Binding TeslimHasarNotu}" />
+                        </TextBlock>
+                        <TextBlock Margin="0,0,18,4" FontSize="12.5" IsVisible="{Binding IadeHasarNotu, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                          <Run Text="İade Notu: " Foreground="#64748B" />
+                          <Run Text="{Binding IadeHasarNotu}" />
+                        </TextBlock>
+                        <TextBlock Margin="0,0,18,4" FontSize="12.5" Foreground="#B91C1C" IsVisible="{Binding RedIptalNedeni, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                          <Run Text="İptal / Red Nedeni: " FontWeight="SemiBold" />
+                          <Run Text="{Binding RedIptalNedeni}" />
+                        </TextBlock>
+                        <TextBlock FontSize="12.5" Foreground="#64748B">
+                          <Run Text="Talep Tarihi: " />
+                          <Run Text="{Binding OlusturmaTarihi, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" />
+                        </TextBlock>
+                      </WrapPanel>
+                    </Border>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+
+    <!-- İptal Onay Diyaloğu (Nielsen: Hata Önleme) -->
+    <Border Background="#990F172A" IsVisible="{Binding IptalOnayAcikMi}" CornerRadius="10">
+      <Border Classes="card" Width="440" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="22">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Kiralama Talebini İptal Et" FontSize="18" FontWeight="Bold" />
+          <TextBlock Text="Beklemedeki bu kiralama talebini iptal etmek istediğinizden emin misiniz?"
+                     TextWrapping="Wrap" Classes="muted" />
+          <StackPanel>
+            <TextBlock Text="İptal Nedeni (İsteğe Bağlı)" Classes="field-label" />
+            <TextBox Text="{Binding IptalNedeni}" Watermark="Örn: Seyahat planım değişti" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button Content="Vazgeç" Classes="secondary" Command="{Binding IptalVazgecCommand}" />
+            <Button Content="Evet, İptal Et" Classes="danger" Command="{Binding IptalOnaylaCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>

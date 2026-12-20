@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AracKiralama.App.ViewModels"
+             x:Class="AracKiralama.App.Views.HelpView"
+             x:DataType="vm:HelpViewModel">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="16">
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Sistem Kullanım Rehberi" Classes="section-title" />
+          <TextBlock TextWrapping="Wrap" Classes="muted">
+            <Run Text="Aktif oturum rolünüz: " />
+            <Run Text="{Binding AktifRolAdi}" FontWeight="Bold" Foreground="#1D4ED8" />
+          </TextBlock>
+          <TextBlock Text="Araç Kiralama Yönetim Sistemi; müşteri, personel ve yönetici rollerine göre ayrılmış yetki ekranlarıyla uçtan uca araç kiralama süreçlerini yönetir."
+                     TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,*" RowDefinitions="Auto">
+        <Border Grid.Column="0" Classes="card" Margin="0,0,8,0">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Kiralama Durum Akışı" Classes="section-title" />
+            <TextBlock Text="1. Beklemede: Müşteri talep oluşturur. Müşteri iptal edebilir; personel onaylayabilir veya reddedebilir." TextWrapping="Wrap" />
+            <TextBlock Text="2. Onaylandı: Personel müsaitliği doğrulayarak talebi kabul eder." TextWrapping="Wrap" />
+            <TextBlock Text="3. Kiralandı: Araç teslim tarihi, kilometresi ve hasar notu kaydedilerek teslim edilir." TextWrapping="Wrap" />
+            <TextBlock Text="4. İade Edildi: İade kilometresi (teslim km'sinden düşük olamaz) ve hasar bilgisi kaydedilerek talep kapatılır." TextWrapping="Wrap" />
+            <TextBlock Text="• Planlanan bitiş tarihi geçen aktif kiralamalar otomatik olarak Gecikmiş işaretlenir ve yeniden teslim edilmez."
+                       Foreground="#B91C1C" FontWeight="Medium" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="card" Margin="8,0,0,0">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Ücret Hesaplama ve Veri Doğrulama" Classes="section-title" />
+            <TextBlock Text="• Kiralama süresi: Bitiş tarihi - Başlangıç tarihi (bitiş günü hariç)." TextWrapping="Wrap" />
+            <TextBlock Text="• Toplam ücret: Gün sayısı × rezervasyon anında kaydedilen günlük ücret." TextWrapping="Wrap" />
+            <TextBlock Text="• Başlangıç tarihi geçmişte, bitiş tarihi başlangıca eşit veya önce olamaz." TextWrapping="Wrap" />
+            <TextBlock Text="• Bakımdaki, pasif veya tarih aralığı çakışan araçlar kiralanamaz." TextWrapping="Wrap" />
+            <TextBlock Text="• Parola en az 8 karakter, 1 büyük harf, 1 küçük harf ve 1 rakam içermelidir." TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Uygulanan Nielsen Kullanılabilirlik İlkeleri" Classes="section-title" />
+          <TextBlock Text="1. Sistem Durumunun Görünürlüğü: Canlı parola gücü çubuğu, renkli durum rozetleri, 4 adımlı kiralama süreç takip çubuğu ve işlem bildirim banner'ları." TextWrapping="Wrap" />
+          <TextBlock Text="2. Gerçek Dünya ile Eşleşme: Türkçe araç kiralama terminolojisi, Türk Lirası (₺) ve dd.MM.yyyy tarih formatı." TextWrapping="Wrap" />
+          <TextBlock Text="3. Kullanıcı Kontrolü ve Özgürlüğü: Beklemedeki talepleri iptal etme, tek tıkla filtre sıfırlama, formlardan vazgeçme ve güvenli oturum kapatma." TextWrapping="Wrap" />
+          <TextBlock Text="4. Tutarlılık ve Standartlar: Tüm rollerde ortak gezinme menüsü, tutarlı renk kodları ve standart buton yerleşimi." TextWrapping="Wrap" />
+          <TextBlock Text="5. Hata Önleme: Silme/iptal işlemleri için onay diyaloğu, geçersiz durum geçişlerinin engellenmesi ve müsait olmayan araçlarda kiralama kilitleri." TextWrapping="Wrap" />
+          <TextBlock Text="6. Hatırlamak Yerine Tanıma: Hazır kategori/yakıt/vites listeleri, teslim/iade formlarında otomatik kilometre ön-doldurma ve giriş ekranında demo rol kısayolları." TextWrapping="Wrap" />
+          <TextBlock Text="7. Hataları Tanıma, Teşhis Etme ve Kurtarma: Açık ve çözüm odaklı Türkçe hata mesajları." TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

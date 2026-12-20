@@ -1,0 +1,146 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AracKiralama.App.ViewModels"
+        x:Class="AracKiralama.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Araç Kiralama Yönetim Sistemi"
+        Width="1320"
+        Height="820"
+        MinWidth="1040"
+        MinHeight="680"
+        WindowStartupLocation="CenterScreen">
+
+  <Grid>
+    <!-- Oturum Kapalı: Giriş / Kayıt Ekranı -->
+    <ContentControl Content="{Binding MevcutSayfa}"
+                    IsVisible="{Binding OturumKapaliMi}" />
+
+    <!-- Oturum Açık: Rol Bazlı Yönetim Arayüzü -->
+    <Grid ColumnDefinitions="260,*" IsVisible="{Binding OturumAcikMi}">
+      <!-- Sol Kenar Çubuğu (Sidebar) -->
+      <Border Grid.Column="0" Background="#0F172A" Padding="16,20">
+        <DockPanel LastChildFill="True">
+          <!-- Marka Başlığı -->
+          <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="6,0,6,24">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Border Background="#2563EB" CornerRadius="10" Width="38" Height="38">
+                <TextBlock Text="AK"
+                           Foreground="White"
+                           FontWeight="Bold"
+                           FontSize="16"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+              </Border>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Araç Kiralama"
+                           Foreground="White"
+                           FontWeight="Bold"
+                           FontSize="16" />
+                <TextBlock Text="Yönetim Sistemi"
+                           Foreground="#94A3B8"
+                           FontSize="11" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Alt Kullanıcı Kartı & Çıkış -->
+          <Border DockPanel.Dock="Bottom"
+                  Background="#1E293B"
+                  CornerRadius="10"
+                  Padding="12"
+                  Margin="0,16,0,0">
+            <StackPanel Spacing="10">
+              <Grid ColumnDefinitions="36,*">
+                <Border Grid.Column="0"
+                        Background="#3B82F6"
+                        CornerRadius="18"
+                        Width="36"
+                        Height="36">
+                  <TextBlock Text="{Binding KullaniciBasHarfleri}"
+                             Foreground="White"
+                             FontWeight="Bold"
+                             FontSize="13"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding KullaniciAdSoyad}"
+                             Foreground="White"
+                             FontWeight="SemiBold"
+                             FontSize="13"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding KullaniciRolAdi}"
+                             Foreground="#93C5FD"
+                             FontSize="11" />
+                </StackPanel>
+              </Grid>
+              <Button Content="Çıkış Yap"
+                      Command="{Binding CikisYapCommand}"
+                      Background="#334155"
+                      Foreground="White"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center"
+                      CornerRadius="7"
+                      Padding="10,7"
+                      Cursor="Hand" />
+            </StackPanel>
+          </Border>
+
+          <!-- Menü Öğeleri -->
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding MenuOgeleri}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:NavItemViewModel">
+                  <Button Classes="nav-item"
+                          Classes.active="{Binding AktifMi}"
+                          Margin="0,0,0,6"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SayfayaGitCommand}"
+                          CommandParameter="{Binding Anahtar}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <TextBlock Text="{Binding Ikon}" FontSize="15" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Baslik}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <!-- Sağ Ana İçerik Alanı -->
+      <Grid Grid.Column="1" RowDefinitions="64,*">
+        <!-- Üst Başlık Barı -->
+        <Border Grid.Row="0"
+                Background="#FFFFFF"
+                BorderBrush="#E2E8F0"
+                BorderThickness="0,0,0,1"
+                Padding="24,0">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0"
+                       Text="{Binding AktifSayfaBasligi}"
+                       Classes="page-title"
+                       VerticalAlignment="Center" />
+            <Border Grid.Column="1"
+                    Background="#EFF6FF"
+                    BorderBrush="#BFDBFE"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="12,5"
+                    VerticalAlignment="Center">
+              <TextBlock Text="{Binding KullaniciRolAdi}"
+                         Foreground="#1D4ED8"
+                         FontSize="12"
+                         FontWeight="SemiBold" />
+            </Border>
+          </Grid>
+        </Border>
+
+        <!-- Aktif Sayfa İçeriği -->
+        <ContentControl Grid.Row="1"
+                        Content="{Binding MevcutSayfa}"
+                        Margin="22" />
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>
